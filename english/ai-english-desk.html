@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI English Desk</title>
+<meta name="claude:search" content="A daily 30-minute study desk for reading English articles and interviews about AI. It has a phased focus timer, a reading coach that summarizes pasted text and pulls out vocabulary, speaking-test practice with spoken questions and feedback, a vocabulary bank, a streak calendar and exam countdowns. Styled like a clean newspaper reading desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and encouraging
+   IDEA a newspaper reading desk: today's edition, a clock, a notebook of words
+   PICTURE the 30-minute session ring with its four phases, beside today's paper
+   COLOUR white paper, ink, ultramarine for progress, a soft yellow highlighter
+   TYPE Spectral for headlines, Inter for working text
+   LAYOUT laptop: session ring left, today's pick + countdowns right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6070,#a3a5ba);--line:light-dark(#e3e4ea,#262840);--card:light-dark(#f6f7fb,#161829);--blue:light-dark(#1d2bd8,#8d97ff);--hl:light-dark(#fff1a8,#4a4210);--ok:light-dark(#0f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:28px;margin-bottom:6px}
+h3{font-size:20px}
+a{color:var(--blue)}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--ink);padding-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px}
+.top p{margin:0;color:var(--mute)}
+.sync{font-size:13px;color:var(--mute)}
+.first{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.ringbox{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center}
+.ring{position:relative;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.clock{font:500 clamp(40px,6vw,56px)/1 Spectral,serif;font-variant-numeric:tabular-nums}
+.phase-now{color:var(--blue);font-weight:600;margin-top:6px}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.phases li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:10px}
+.phases li b{font:600 15px Inter;white-space:nowrap;color:var(--mute)}
+.phases li.on{background:var(--hl)}
+.phases li.on b{color:var(--ink)}
+.phases li.done{opacity:.55}
+.phases li span{font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button,.chip{font:600 15px Inter;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:hover{filter:brightness(1.06)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.side{display:grid;gap:18px;align-content:start}
+.pick a{font:500 24px/1.2 Spectral,serif;text-decoration:none;color:var(--ink);border-bottom:2px solid var(--hl)}
+.pick p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.label{font-size:13px;color:var(--mute);margin-bottom:6px}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.goal .big{font:500 clamp(34px,4vw,44px)/1 Spectral,serif}
+.goal .big small{font-size:16px;color:var(--mute);font-family:Inter}
+.goal input{margin-top:8px;width:100%}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font:500 28px Spectral,serif;color:var(--ink)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.heat i.l1{background:color-mix(in srgb,var(--blue) 35%,var(--bg))}
+.heat i.l2{background:color-mix(in srgb,var(--blue) 65%,var(--bg))}
+.heat i.l3{background:var(--blue)}
+.heat i.today{outline:2px solid var(--ink);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:62ch}
+textarea,input,select{font:16px Inter;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
+.out{margin-top:16px;display:grid;gap:14px}
+.out .sum{font-family:Spectral,serif;font-size:18px;line-height:1.5}
+.words{display:grid;gap:8px}
+.word{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.word b{font-family:Spectral,serif;font-size:18px}
+.word em{display:block;font-size:14px;color:var(--mute)}
+.tip{background:var(--hl);border-radius:10px;padding:10px 12px;font-size:15px}
+.qs{display:grid;gap:8px;margin-bottom:12px}
+.q{text-align:left;border-radius:10px;font-weight:500;padding:10px 14px;height:auto;line-height:1.4}
+.q.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.fb{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.muted{color:var(--mute);font-size:14px}
+.err{color:#c0362c;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.logf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 90px;gap:10px}
+.loglist{list-style:none;padding:0;margin:14px 0 0;display:grid}
+.loglist li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.loglist time{color:var(--mute);white-space:nowrap}
+.loglist .m{white-space:nowrap;color:var(--blue);font-weight:600}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.src{border-top:2px solid var(--ink);padding-top:10px}
+.src a{font:500 19px Spectral,serif;text-decoration:none;color:var(--ink)}
+.src p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.src span{font-size:12px;color:var(--blue);font-weight:600}
+.rt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.rt div{border-left:3px solid var(--blue);padding-left:10px;font-size:14px}
+.rt b{display:block;font-size:15px}
+@media(max-width:900px){.first,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ringbox{grid-template-columns:minmax(0,1fr)}.ring{max-width:240px;margin:0 auto}.logf{grid-template-columns:minmax(0,1fr)}.loglist li{grid-template-columns:minmax(0,1fr) auto}.loglist time{grid-column:1/-1}.rt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#arc{transition:stroke-dashoffset .9s linear}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <header class="top">
+    <div><h1>AI English Desk</h1><p>하루 30분, AI 이야기를 영어로 읽기. 토익 970 · 오픽 AL까지.</p></div>
+    <div class="sync" id="sync">저장소 연결 중…</div>
+  </header>
+
+  <section class="first">
+    <div class="panel">
+      <div class="ringbox">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="9"/>
+            <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          </svg>
+          <div class="mid"><div class="clock" id="clock">30:00</div><div class="phase-now" id="phaseNow">준비 완료</div></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:10px">오늘의 30분</h3>
+          <ol class="phases" id="phases"></ol>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="pri" id="startBtn">시작</button>
+        <button id="skipBtn">다음 단계</button>
+        <button id="resetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel pick">
+        <div class="label" id="pickLabel">오늘의 추천 읽을거리</div>
+        <a id="pickLink" href="#" target="_blank" rel="noopener"></a>
+        <p id="pickWhy"></p>
+        <div class="row" style="margin-top:12px"><button class="sm" id="pickNext">다른 곳 추천</button></div>
+      </div>
+      <div class="panel">
+        <div class="goals">
+          <div class="goal"><div class="label">TOEIC 목표 970</div><div class="big" id="dToeic">–</div><input type="date" id="toeicDate" aria-label="토익 시험일"></div>
+          <div class="goal"><div class="label">OPIc 목표 AL</div><div class="big" id="dOpic">–</div><input type="date" id="opicDate" aria-label="오픽 시험일"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="stats">
+          <div><b id="sStreak">0일</b>연속</div>
+          <div><b id="sTotal">0시간</b>누적</div>
+          <div><b id="sWords">0개</b>단어장</div>
+        </div>
+        <div class="heat" id="heat" aria-label="최근 12주 기록"></div>
+      </div>
+    </div>
+  </section>
+</div></div>
+
+<div class="band" style="border-top:1px solid var(--line)"><div class="wrap grid2">
+  <section>
+    <h2>리딩 코치</h2>
+    <p class="lead">읽는 글에서 문단 하나를 붙여넣어. 한글 요약, 토익에 나올 만한 단어, 오픽 연습 질문을 뽑아줄게.</p>
+    <textarea id="para" placeholder="Paste a paragraph from today's article…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="coachBtn">분석하기</button><span class="muted" id="coachState"></span></div>
+    <div class="out" id="coachOut"></div>
+  </section>
+  <section>
+    <h2>오픽 스피킹</h2>
+    <p class="lead">질문을 듣고 2분 동안 말해본 다음, 말한 내용을 적어서 AL 기준으로 피드백을 받아.</p>
+    <div class="qs" id="qs"></div>
+    <div class="row" style="margin-bottom:10px"><button class="sm" id="listenQ">질문 듣기</button><button class="sm" id="talkBtn">2분 타이머</button><span class="muted" id="talkT"></span></div>
+    <textarea id="ans" placeholder="Type what you said (or want to say)…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="fbBtn">피드백 받기</button><button class="sm" id="modelBtn" disabled>모범답안 듣기</button><span class="muted" id="fbState"></span></div>
+    <div class="out"><div class="fb" id="fbOut"></div></div>
+  </section>
+</div></div>
+
+<div class="band" style="background:var(--card)"><div class="wrap grid2">
+  <section>
+    <h2>단어장</h2>
+    <p class="lead">코치에서 저장한 단어. 눌러서 발음 듣기.</p>
+    <div class="words" id="vocab"></div>
+  </section>
+  <section>
+    <h2>읽기 기록</h2>
+    <p class="lead">30분이 끝나면 자동으로 기록돼. 읽은 글이랑 한 줄 영어 요약을 남겨.</p>
+    <form class="logf" id="logForm">
+      <input id="lSrc" placeholder="Source" aria-label="출처">
+      <input id="lNote" placeholder="One-line summary in English" aria-label="한 줄 요약">
+      <input id="lMin" type="number" min="1" max="180" value="30" aria-label="분">
+    </form>
+    <div class="row" style="margin-top:10px"><button class="pri" id="logBtn">오늘 기록 저장</button><span class="muted" id="logState"></span></div>
+    <ul class="loglist" id="logs"></ul>
+  </section>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>어디서 읽을까</h2>
+  <p class="lead">요일별 추천은 이 목록에서 돌아가. 인터뷰 원문(transcript)은 듣기+읽기를 같이 할 수 있어서 오픽에 특히 좋아.</p>
+  <div class="srcs" id="srcs"></div>
+  <h3 style="margin-top:34px">30분 이렇게 써</h3>
+  <div class="rt">
+    <div><b>훑어읽기 5분</b>제목·첫 문단·소제목만 보고 요지 잡기</div>
+    <div><b>정독 15분</b>모르는 단어 표시, 한 문단은 코치에 넣기</div>
+    <div><b>요약 5분</b>영어 한 줄 요약 쓰기 (토익 RC 감각)</div>
+    <div><b>말하기 5분</b>읽은 내용으로 오픽 질문에 답하기</div>
+  </div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+
+const SOURCES=[
+ {n:'Dwarkesh Podcast',u:'https://www.dwarkesh.com/',t:'인터뷰',d:'AI 연구자·창업자 롱폼 인터뷰. 전체 스크립트 제공'},
+ {n:'MIT Technology Review',u:'https://www.technologyreview.com/topic/artificial-intelligence/',t:'매거진',d:'AI 연구와 산업을 깊이 있게, 문장이 깔끔함'},
+ {n:'The Economist',u:'https://www.economist.com/science-and-technology',t:'매거진',d:'짧고 밀도 높은 분석. 토익 고난도 어휘 보물창고'},
+ {n:'One Useful Thing',u:'https://www.oneusefulthing.org/',t:'인사이트',d:'Ethan Mollick의 AI 실전 활용 에세이'},
+ {n:'Lex Fridman Podcast',u:'https://lexfridman.com/podcast/',t:'인터뷰',d:'기술 리더들과의 대담, 에피소드별 스크립트'},
+ {n:'The Verge',u:'https://www.theverge.com/ai-artificial-intelligence',t:'뉴스',d:'AI 제품·업계 뉴스를 쉬운 영어로'},
+ {n:'Financial Times',u:'https://www.ft.com/artificial-intelligence',t:'신문',d:'AI의 비즈니스·투자·정책 관점'},
+ {n:'The New York Times',u:'https://www.nytimes.com/section/technology',t:'신문',d:'테크 섹션과 Hard Fork 팟캐스트'},
+ {n:'Wired',u:'https://www.wired.com/tag/artificial-intelligence/',t:'매거진',d:'AI가 사회와 문화에 미치는 영향'},
+ {n:'Stratechery',u:'https://stratechery.com/',t:'인사이트',d:'Ben Thompson의 빅테크 전략 분석'},
+ {n:'Anthropic News',u:'https://www.anthropic.com/news',t:'원문',d:'AI 연구소의 발표와 연구 글을 직접'}
+];
+const DAY_PICK=[3,0,1,5,2,6,4]; // Sun..Sat
+const OPIC_Q=[
+ 'Tell me about a piece of technology you use every day. How did you start using it, and how has it changed your daily routine?',
+ 'Many people say AI will change how we work. Describe how AI has affected your studies or job, and give a specific example.',
+ 'Talk about a time when a new technology did not work as you expected. What happened, and how did you deal with it?',
+ 'Compare how people searched for information five years ago with how they do it today. What has changed?',
+ 'Some people worry about AI. What concerns do people around you have, and what is your own opinion?'
+];
+const PHASES=[{k:'훑어읽기',m:5,d:'제목·첫 문단으로 요지 잡기'},{k:'정독',m:15,d:'모르는 단어 표시, 코치 활용'},{k:'요약',m:5,d:'영어 한 줄 요약 쓰기'},{k:'말하기',m:5,d:'오픽 질문에 답해보기'}];
+const TOTAL=PHASES.reduce((a,p)=>a+p.m,0)*60;
+
+// ---------- storage: db across devices, else this browser ----------
+const mem={logs:{},vocab:{},settings:{}};
+let db=null,uid=null,useLocal=true;
+const LS='aed-v1';
+const loadLocal=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(mem,{logs:v.logs||{},vocab:v.vocab||{},settings:v.settings||{}})}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}};
+const colPath=c=>c==='vocab'?`data/users/${uid}/lists/vocab`:`data/users/${uid}`;
+async function put(c,id,obj){
+  if(c==='settings')mem.settings=obj;else mem[c][id]=obj;
+  saveLocal();render();
+  if(!useLocal){try{await db.collection(colPath(c)).doc(c==='settings'?'settings':id).set(obj)}catch(e){$('sync').textContent='저장 실패, 이 기기에만 남았어'}}
+}
+async function del(c,id){
+  delete mem[c][id];saveLocal();render();
+  if(!useLocal){try{await db.collection(colPath(c)).doc(id).delete()}catch(e){}}
+}
+loadLocal();
+
+async function connect(){
+  const to=setTimeout(()=>{if(useLocal)$('sync').textContent='이 기기에만 저장 중'},10000);
+  try{
+    db=await claude.use('db');const u=await claude.use('user');
+    if(!db||!u){clearTimeout(to);$('sync').textContent='이 기기에만 저장 중';return}
+    uid=await u.id();useLocal=false;
+    db.collection(`data/users/${uid}`).onSnapshot(s=>{
+      clearTimeout(to);const logs={};let st=null;
+      s.docs.forEach(d=>{const v=d.data();if(d.id==='settings')st=v;else if(d.id.startsWith('log-'))logs[d.id]=v});
+      if(!s.metadata?.fromCache||s.docs.length){mem.logs=logs;if(st)mem.settings=st}
+      saveLocal();render();$('sync').textContent='노트북·폰 동기화 중';
+    },()=>{$('sync').textContent='이 기기에만 저장 중'});
+    db.collection(`data/users/${uid}/lists/vocab`).onSnapshot(s=>{
+      const v={};s.docs.forEach(d=>v[d.id]=d.data());
+      if(!s.metadata?.fromCache||s.docs.length)mem.vocab=v;saveLocal();render();
+    },()=>{});
+  }catch(e){clearTimeout(to);$('sync').textContent='이 기기에만 저장 중'}
+}
+if(window.claude?.use)connect();else $('sync').textContent='이 기기에만 저장 중';
+
+// ---------- render ----------
+const todayKey=()=>ymd(new Date());
+function streak(){
+  let n=0;const d=new Date();
+  if(!mem.logs['log-'+ymd(d)])d.setDate(d.getDate()-1);
+  while(mem.logs['log-'+ymd(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function dday(s){if(!s)return '–';const diff=Math.round((parseYmd(s)-parseYmd(todayKey()))/864e5);return diff>0?`D-${diff}`:diff===0?'D-DAY':'끝!'}
+function render(){
+  const st=mem.settings||{};
+  $('toeicDate').value=st.toeic||'';$('opicDate').value=st.opic||'';
+  $('dToeic').textContent=dday(st.toeic);$('dOpic').textContent=dday(st.opic);
+  const logs=Object.values(mem.logs);
+  const mins=logs.reduce((a,l)=>a+(+l.minutes||0),0);
+  $('sStreak').textContent=streak()+'일';
+  $('sTotal').textContent=(mins/60).toFixed(mins<600?1:0)+'시간';
+  $('sWords').textContent=Object.keys(mem.vocab).length+'개';
+  // heatmap: 12 weeks ending this week
+  const end=new Date();end.setDate(end.getDate()+(6-end.getDay()));
+  const start=new Date(end);start.setDate(end.getDate()-83);
+  let h='';
+  for(let i=0;i<84;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);const m=+(mem.logs['log-'+k]?.minutes||0);
+    const l=m>=30?3:m>=15?2:m>0?1:0;h+=`<i class="${l?'l'+l:''}${k===todayKey()?' today':''}" title="${k}${m?' · '+m+'분':''}"></i>`}
+  $('heat').innerHTML=h;
+  // logs
+  const ls=Object.values(mem.logs).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  $('logs').innerHTML=ls.length?ls.map(l=>`<li><time>${esc(l.date.slice(5).replace('-','/'))}</time><div><b>${esc(l.source||'')}</b> ${esc(l.note||'')}</div><span class="m">${esc(l.minutes)}분</span></li>`).join(''):'<li class="muted">아직 기록이 없어. 오늘이 첫날!</li>';
+  // vocab
+  const vs=Object.entries(mem.vocab).sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''));
+  $('vocab').innerHTML=vs.length?vs.map(([id,v])=>`<div class="word"><div><b>${esc(v.word)}</b> <span class="muted">${esc(v.meaning)}</span><em>${esc(v.example||'')}</em></div><div class="row"><button class="sm" data-say="${esc(id)}">듣기</button><button class="sm" data-del="${esc(id)}" aria-label="삭제">삭제</button></div></div>`).join(''):'<p class="muted">리딩 코치에서 단어를 저장하면 여기 모여.</p>';
+}
+
+// ---------- pick ----------
+let pickI=DAY_PICK[new Date().getDay()];
+function showPick(){const s=SOURCES[pickI];$('pickLink').textContent=s.n+' ↗';$('pickLink').href=s.u;$('pickWhy').textContent=`${s.t} · ${s.d}`}
+$('pickNext').onclick=()=>{pickI=(pickI+1)%SOURCES.length;showPick()};
+$('srcs').innerHTML=SOURCES.map(s=>`<div class="src"><span>${s.t}</span><br><a href="${s.u}" target="_blank" rel="noopener">${s.n} ↗</a><p>${s.d}</p></div>`).join('');
+showPick();
+
+// ---------- settings ----------
+['toeicDate','opicDate'].forEach(id=>$(id).addEventListener('change',()=>put('settings','settings',{...mem.settings,toeic:$('toeicDate').value,opic:$('opicDate').value})));
+
+// ---------- timer ----------
+const TK='aed-timer';
+let tm={left:TOTAL,run:false,at:0};
+try{const v=JSON.parse(localStorage.getItem(TK)||'null');if(v&&v.day===todayKey())tm=v}catch(e){}
+const saveTm=()=>{try{localStorage.setItem(TK,JSON.stringify({...tm,day:todayKey()}))}catch(e){}};
+let tick=null;
+function left(){return tm.run?Math.max(0,tm.left-(Date.now()-tm.at)/1000):tm.left}
+function drawTimer(){
+  const l=left(),el=TOTAL-l;
+  $('clock').textContent=`${pad(Math.floor(l/60))}:${pad(Math.floor(l%60))}`;
+  $('arc').style.strokeDashoffset=326.7*(1-el/TOTAL);
+  let acc=0,cur=-1;
+  $('phases').innerHTML=PHASES.map((p,i)=>{const s=acc;acc+=p.m*60;const c=el>=acc?'done':(el>=s&&l>0?'on':'');if(c==='on')cur=i;return `<li class="${c}"><b>${p.m}분</b><span><strong>${p.k}</strong> · ${p.d}</span></li>`}).join('');
+  $('phaseNow').textContent=l<=0?'오늘 완료!':cur>=0&&(tm.run||el>0)?PHASES[cur].k:'준비 완료';
+  $('startBtn').textContent=tm.run?'일시정지':(el>0&&l>0?'계속':'시작');
+  if(l<=0&&tm.run)finish();
+}
+function finish(){
+  tm={left:0,run:false,at:0};saveTm();clearInterval(tick);
+  const k='log-'+todayKey(),o=mem.logs[k];
+  if(!o||(+o.minutes||0)<30)put('logs',k,{date:todayKey(),minutes:Math.max(30,+(o?.minutes||0)),source:o?.source||SOURCES[pickI].n,note:o?.note||'',at:new Date().toISOString()});
+  $('logState').textContent='30분 완료! 기록됐어. 요약 한 줄 남겨봐.';
+}
+$('startBtn').onclick=()=>{
+  if(tm.run){tm.left=left();tm.run=false}else{if(tm.left<=0)tm.left=TOTAL;tm.run=true;tm.at=Date.now()}
+  saveTm();drawTimer();clearInterval(tick);if(tm.run)tick=setInterval(drawTimer,500);
+};
+$('skipBtn').onclick=()=>{const el=TOTAL-left();let acc=0;for(const p of PHASES){acc+=p.m*60;if(acc>el+1){tm.left=TOTAL-acc;break}}if(tm.run)tm.at=Date.now();saveTm();drawTimer()};
+$('resetBtn').onclick=()=>{tm={left:TOTAL,run:false,at:0};saveTm();clearInterval(tick);drawTimer()};
+drawTimer();if(tm.run)tick=setInterval(drawTimer,500);
+
+// ---------- log ----------
+$('logBtn').onclick=()=>{
+  const k='log-'+todayKey(),o=mem.logs[k]||{};
+  put('logs',k,{date:todayKey(),minutes:+$('lMin').value||30,source:$('lSrc').value.trim()||o.source||'',note:$('lNote').value.trim()||o.note||'',at:new Date().toISOString()});
+  $('logState').textContent='저장했어 ✓';$('lNote').value='';
+};
+$('logForm').onsubmit=e=>{e.preventDefault();$('logBtn').click()};
+
+// ---------- tts ----------
+let tts=null;
+(async()=>{try{tts=await claude.use('tts')}catch(e){}if(!tts){$('listenQ').hidden=true;$('modelBtn').hidden=true}})();
+const say=async(t)=>{if(!tts)return;try{await tts.speak(t,{language:'en'})}catch(e){}};
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-say]');if(s){const v=mem.vocab[s.dataset.say];if(v)say(v.word+'. '+(v.example||''))}
+  const d=e.target.closest('[data-del]');if(d)del('vocab',d.dataset.del);
+});
+
+// ---------- sample (coach + feedback) ----------
+let sample=null;
+(async()=>{try{sample=await claude.use('sample')}catch(e){}if(!sample){$('coachBtn').disabled=true;$('fbBtn').disabled=true;$('coachState').textContent='이 화면에선 코치를 쓸 수 없어';}})();
+let coach=null;
+$('coachBtn').onclick=async()=>{
+  const p=$('para').value.trim();if(!p||!sample)return;
+  $('coachBtn').disabled=true;$('coachState').textContent='분석 중…';
+  try{
+    coach=await sample.json(`You are an English tutor for a Korean learner aiming for TOEIC 970 and OPIc AL, reading about AI.
+Analyze this paragraph and reply ONLY with JSON:
+{"summary_ko":"2-3 sentence Korean summary","gist_en":"one-sentence English gist","vocab":[{"word":"advanced word or phrase from the text","meaning":"Korean meaning","example":"a short new English example sentence"}],"toeic_tip":"one Korean tip on a grammar or vocabulary point from the text likely on TOEIC Part 5/7","opic_q":"one OPIc-style question related to this topic, in English"}
+Give 5-7 vocab items, prioritizing TOEIC-relevant business/tech words.
+Paragraph:
+"""${p.slice(0,6000)}"""`,{modelTier:'default'});
+    const v=coach.vocab||[];
+    $('coachOut').innerHTML=`<div class="sum">${esc(coach.summary_ko)}</div><div class="muted">${esc(coach.gist_en)}</div>
+<div class="words">${v.map((w,i)=>`<div class="word"><div><b>${esc(w.word)}</b> <span class="muted">${esc(w.meaning)}</span><em>${esc(w.example)}</em></div><button class="sm" data-save="${i}">저장</button></div>`).join('')}</div>
+<div class="tip"><b>토익 포인트</b> ${esc(coach.toeic_tip)}</div>`;
+    if(coach.opic_q){addQ(coach.opic_q)}
+    $('coachState').textContent=coach.opic_q?'오픽 질문도 추가했어 →':'';
+  }catch(e){$('coachState').textContent=e?.code==='not_granted'?'코치 권한이 꺼져 있어':'잠시 후 다시 시도해줘'}
+  $('coachBtn').disabled=false;
+};
+$('coachOut').addEventListener('click',e=>{
+  const b=e.target.closest('[data-save]');if(!b||!coach)return;const w=coach.vocab[+b.dataset.save];
+  const id=w.word.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)||'w'+Date.now();
+  put('vocab',id,{word:w.word,meaning:w.meaning,example:w.example,at:new Date().toISOString()});b.textContent='저장됨';b.disabled=true;
+});
+
+// OPIc
+let qList=[...OPIC_Q],qi=0,model='';
+function drawQs(){$('qs').innerHTML=qList.map((q,i)=>`<button class="q${i===qi?' on':''}" data-q="${i}">${esc(q)}</button>`).join('')}
+function addQ(q){qList.unshift(q);qList=qList.slice(0,6);qi=0;drawQs()}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qi=+b.dataset.q;drawQs()}});
+drawQs();
+$('listenQ').onclick=()=>say(qList[qi]);
+let tt=null;
+$('talkBtn').onclick=()=>{clearInterval(tt);let s=120;$('talkT').textContent='2:00';tt=setInterval(()=>{s--;$('talkT').textContent=s>0?`${Math.floor(s/60)}:${pad(s%60)}`:'끝! 적어봐';if(s<=0)clearInterval(tt)},1000)};
+$('fbBtn').onclick=async()=>{
+  const a=$('ans').value.trim();if(!a||!sample)return;
+  $('fbBtn').disabled=true;$('fbState').textContent='피드백 쓰는 중…';$('fbOut').textContent='';
+  try{
+    const r=await sample(`You are an OPIc rater and coach. The learner (Korean, target: AL) answered this question:
+Q: ${qList[qi]}
+Answer: """${a.slice(0,4000)}"""
+Reply in Korean, plain text, no markdown headers:
+1) 예상 등급 (IM2/IH/AL 등)과 한 줄 이유
+2) 잘한 점 2개
+3) AL로 가기 위해 고칠 점 3개 (문단 구성, 시제, 연결어, 구체적 예시 관점)
+4) 틀린 표현 → 자연스러운 표현 (최대 5개, 영어)
+Then on a new line write exactly "MODEL:" followed by an AL-level model answer in English, about 150 words, natural spoken style.`,{modelTier:'default',cache:false,onText:({text})=>{$('fbOut').textContent=text.split('MODEL:')[0]}});
+    const [fb,m]=r.text.split('MODEL:');$('fbOut').textContent=fb.trim()+(m?'\n\n모범답안\n'+m.trim():'');
+    model=(m||'').trim();$('modelBtn').disabled=!model;$('fbState').textContent='';
+  }catch(e){$('fbState').textContent=e?.code==='not_granted'?'코치 권한이 꺼져 있어':'잠시 후 다시 시도해줘'}
+  $('fbBtn').disabled=false;
+};
+$('modelBtn').onclick=()=>model&&say(model);
+
+render();
+}
+</script>
+</body>
+</html>
