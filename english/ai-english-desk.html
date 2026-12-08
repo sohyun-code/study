@@ -109,7 +109,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.5}
 <div class="band"><div class="wrap">
   <header class="top">
     <div><h1>AI English Desk</h1><p>하루 30분, AI 이야기를 영어로 읽기. 토익 970 · 오픽 AL까지.</p></div>
-    <div class="sync" id="sync">저장소 연결 중…</div>
+    <div class="sync" id="sync">이 기기에만 저장돼</div>
   </header>
 
   <section class="first">
@@ -278,7 +278,7 @@ async function connect(){
     },()=>{});
   }catch(e){clearTimeout(to);$('sync').textContent='이 기기에만 저장 중'}
 }
-if(window.claude?.use)connect();else $('sync').textContent='이 기기에만 저장 중';
+$('sync').textContent='이 기기에만 저장돼';
 
 // ---------- render ----------
 const todayKey=()=>ymd(new Date());
